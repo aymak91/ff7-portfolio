@@ -20,12 +20,26 @@ export default function WorkHistoryRow({
     <div className="flex gap-3 p-3 border border-ff7-border bg-gradient-to-b from-ff7-panel to-ff7-blue">
       {/* Logo */}
       <div className="w-14 h-14 bg-white flex items-center justify-center">
-        <Image src={logo} alt={company} width={48} height={48} />
+        <Image
+          src={logo}
+          alt={company}
+          width={48}
+          height={48}
+          sizes="120px"
+          quality={90}
+        />
       </div>
 
       {/* Character */}
       <div className="w-14 h-14 bg-black">
-        <Image src="/cloud.jpg" alt="Character" width={56} height={56} />
+        <Image
+          src="/cloud.jpg"
+          alt="Character"
+          width={56}
+          height={56}
+          sizes="140px"
+          quality={90}
+        />
       </div>
 
       {/* Main */}
