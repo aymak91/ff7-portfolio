@@ -1,4 +1,4 @@
-import { useState } from "react";
+import Image from "next/image";
 
 const characters = [
   {
@@ -44,7 +44,7 @@ function FF7Bar({
       >
         <div
           className={`h-full ${
-            flash ? "animate-[ff7-limit-flash_1s_steps(2)_infinite]" : ""
+            flash ? "ff7-limit-flash-bar" : ""
           }`}
           style={{
             width: `${value}%`,
@@ -65,10 +65,13 @@ export default function CharacterPanel({
       {characters.map((c) => (
         <div key={c.name} className="flex gap-3">
           {/* Avatar */}
-          <img
+          <Image
             src={c.avatar}
             alt={c.name}
-            className="w-20 h-20 border border-ff7-border"
+            width={80}
+            height={80}
+            quality={75}
+            className="w-20 h-20 border border-ff7-border object-cover"
           />
 
           {/* Info + Bars */}

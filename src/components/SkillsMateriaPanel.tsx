@@ -214,10 +214,13 @@ export default function SkillsMateriaPanel({ muted }: { muted: boolean }) {
       <FF7Panel className="h-[110px] p-2 flex gap-2">
         {/* Character Panel */}
         <div className="flex gap-2">
-          <img
+          <Image
             src={myCharacter.avatar}
             alt={myCharacter.name}
-            className="w-20 h-20 border border-ff7-border"
+            width={80}
+            height={80}
+            quality={75}
+            className="w-20 h-20 border border-ff7-border object-cover"
           />
           <div className="leading-tight space-y-0.5">
             <div className="text-ff7-accent font-bold">{myCharacter.name}</div>

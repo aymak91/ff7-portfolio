@@ -81,7 +81,7 @@ export default function ProjectsPanel() {
             name="Lotus"
             portrait="/barret.jpg"
             level={6}
-            status="Good boy"
+            status="Good Girl"
             hp="341/341"
             mp="48/48"
           />

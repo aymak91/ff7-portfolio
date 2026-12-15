@@ -132,3 +132,23 @@
 .animate-loading-bar {
   animation: loading-bar 1.8s linear forwards;
 }
+
+.ff7-rotate-phone-hint {
+  animation: rotate-phone 1.6s ease-in-out infinite;
+}
+
+.ff7-limit-flash-bar {
+  animation: ff7-limit-flash 1s steps(2) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ff7-rotate-phone-hint,
+  .animate-bounce,
+  .ff7-limit-flash-bar {
+    animation: none !important;
+  }
+
+  .ff7-limit-flash-bar {
+    background-color: #dfb3be !important;
+  }
+}

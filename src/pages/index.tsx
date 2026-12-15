@@ -1,5 +1,5 @@
 // pages/index.tsx
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Head from "next/head";
 import { useRouter } from "next/router";
 
@@ -53,27 +53,38 @@ export default function Home() {
 
   // Easter egg: Omnislash overlay
   const [showOmnislash, setShowOmnislash] = useState(false);
+  const [omnislashPlayKey, setOmnislashPlayKey] = useState(0);
+  const omnislashTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const limitAudioRef = useRef<HTMLAudioElement | null>(null);
+
+  useEffect(() => {
+    limitAudioRef.current = new Audio("/audio/limit.mp3");
+    return () => {
+      limitAudioRef.current?.pause();
+      limitAudioRef.current = null;
+      if (omnislashTimeoutRef.current) {
+        clearTimeout(omnislashTimeoutRef.current);
+      }
+    };
+  }, []);
 
   const triggerOmnislash = () => {
+    if (omnislashTimeoutRef.current) {
+      clearTimeout(omnislashTimeoutRef.current);
+    }
+    setOmnislashPlayKey((k) => k + 1);
     setShowOmnislash(true);
-    const limitAudio = new Audio("/audio/limit.mp3");
-    limitAudio.muted = muted;
-    limitAudio.play();
-    setTimeout(() => setShowOmnislash(false), 10000);
+    const audio = limitAudioRef.current;
+    if (audio) {
+      audio.muted = muted;
+      audio.currentTime = 0;
+      audio.play().catch(() => {});
+    }
+    omnislashTimeoutRef.current = setTimeout(() => {
+      setShowOmnislash(false);
+      omnislashTimeoutRef.current = null;
+    }, 10000);
   };
-
-  // ───── Orientation Check ─────
-  useEffect(() => {
-    const checkOrientation = () => {
-      const isPortrait = window.innerHeight > window.innerWidth;
-      const isMobile = window.innerWidth < 900;
-      setShowRotatePrompt(isMobile && isPortrait);
-    };
-
-    checkOrientation();
-    window.addEventListener("resize", checkOrientation);
-    return () => window.removeEventListener("resize", checkOrientation);
-  }, []);
 
   // Prevent scrolling when blocked
   useEffect(() => {
@@ -100,21 +111,37 @@ export default function Home() {
     setMode("home");
   };
 
-  // ───── Scale Logic ─────
+  // ───── Scale + orientation (single rAF-throttled resize) ─────
   useEffect(() => {
     const MIN_SCALE = 0.5;
     const MAX_SCALE = 2.5;
+    let resizeRaf: number | null = null;
 
-    const updateScale = () => {
+    const updateLayout = () => {
       const vw = window.innerWidth;
       const vh = window.innerHeight;
+      const isPortrait = vh > vw;
+      const isMobile = vw < 900;
+      setShowRotatePrompt(isMobile && isPortrait);
+
       const newScale = Math.min(vw / DESIGN_WIDTH, vh / DESIGN_HEIGHT);
       setScale(Math.max(MIN_SCALE, Math.min(MAX_SCALE, newScale)));
     };
 
-    updateScale();
-    window.addEventListener("resize", updateScale);
-    return () => window.removeEventListener("resize", updateScale);
+    const onResize = () => {
+      if (resizeRaf !== null) return;
+      resizeRaf = requestAnimationFrame(() => {
+        resizeRaf = null;
+        updateLayout();
+      });
+    };
+
+    updateLayout();
+    window.addEventListener("resize", onResize);
+    return () => {
+      window.removeEventListener("resize", onResize);
+      if (resizeRaf !== null) cancelAnimationFrame(resizeRaf);
+    };
   }, []);
 
   // Loading Screen
@@ -132,7 +159,6 @@ export default function Home() {
 
         <main className="flex flex-col min-h-screen bg-black font-[var(--font-ff7)]">
           <div className="flex-1 flex items-center justify-center overflow-hidden relative">
-            <LifestreamBackground />
             <FF7Panel className="w-[90%] max-w-sm h-[220px] p-6 text-center flex flex-col justify-center">
               <p className="text-lg font-bold mb-2">Rotate Your Device ↻</p>
               <p className="text-sm opacity-80">
@@ -142,7 +168,7 @@ export default function Home() {
                 This experience is best viewed in landscape mode.
               </p>
 
-              <div className="mt-4 text-4xl animate-[rotate-phone_1.6s_ease-in-out_infinite]">
+              <div className="mt-4 text-4xl ff7-rotate-phone-hint">
                 📱
               </div>
 
@@ -169,7 +195,7 @@ export default function Home() {
 
       <main className="flex flex-col min-h-screen bg-black font-[var(--font-ff7)]">
         <div className="flex-1 flex items-center justify-center overflow-hidden relative">
-          <LifestreamBackground />
+          <LifestreamBackground paused={showOmnislash} />
 
           <div
             className="relative"
@@ -225,13 +251,13 @@ export default function Home() {
 
                     <div className="flex justify-center gap-2">
                       <button
-                        className="flex-1 cursor-pointer py-2 text-sm font-bold bg-gradient-to-b from-ff7-panel to-ff7-blue border border-ff7-border rounded-lg shadow-md hover:from-ff7-blue hover:to-ff7-panel transition-all duration-200"
+                        className="flex-1 cursor-pointer py-2 text-sm font-bold bg-gradient-to-b from-ff7-panel to-ff7-blue border border-ff7-border rounded-lg shadow-md hover:from-ff7-blue hover:to-ff7-panel transition-[color,background] duration-200"
                         onClick={handleStart}
                       >
                         START
                       </button>
                       <button
-                        className="flex-1 cursor-pointer py-2 text-sm font-bold bg-gradient-to-b from-ff7-panel to-ff7-blue border border-ff7-border rounded-lg shadow-md hover:from-ff7-blue hover:to-ff7-panel transition-all duration-200"
+                        className="flex-1 cursor-pointer py-2 text-sm font-bold bg-gradient-to-b from-ff7-panel to-ff7-blue border border-ff7-border rounded-lg shadow-md hover:from-ff7-blue hover:to-ff7-panel transition-[color,background] duration-200"
                         onClick={handleStartMuted}
                       >
                         START w/o SFX
@@ -255,7 +281,8 @@ export default function Home() {
                 {/* GIF */}
                 <div className="absolute inset-0 z-50 pointer-events-none">
                   <img
-                    src={`/cloud_omnislash.gif?${Date.now()}`}
+                    key={omnislashPlayKey}
+                    src="/cloud_omnislash.gif"
                     alt="Omnislash"
                     className="w-full h-full object-contain"
                   />

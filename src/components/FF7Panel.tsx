@@ -14,7 +14,6 @@ export default function FF7Panel({ children, className = "", ...props }: FF7Pane
         rounded-sm
         shadow-ff7
         shadow-[2px_2px_0_#00000080]
-        backdrop-blur-[1px]
         h-full
         ${className}
       `}
