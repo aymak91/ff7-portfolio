@@ -94,6 +94,20 @@ function buildConfirmationHtml(
             </td>
           </tr>
         </table>
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;background:#ffffff;border:1px solid #dde3ea;border-radius:8px;overflow:hidden;">
+          <tr>
+            <td style="padding:20px 24px;background:#082354;color:#e8f4ff;font-size:18px;font-weight:bold;">
+              Your message
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:24px;color:#1a1a1a;font-size:15px;line-height:1.6;">
+              <p style="margin:0 0 8px;"><strong>Subject:</strong> ${subject}</p>
+              <p style="margin:0 0 8px;"><strong>Name:</strong> ${safeName}</p>
+              <p style="margin:0 0 24px;padding:12px;background:#f8fafc;border-left:3px solid #1353bd;">${message}</p>
+            </td>
+          </tr>
+        </table>
       </td>
     </tr>
   </table>
