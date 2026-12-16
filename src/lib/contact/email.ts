@@ -88,9 +88,6 @@ function buildConfirmationHtml(
               <p style="margin:0 0 16px;">Hi ${safeName}! Thanks for getting in touch! I've received your message and will get back to you as soon as I can.</p>
               <p style="margin:0 0 16px;">I appreciate you taking the time to reach out.</p>
               <p style="margin:0;">Best,<br />Alex</p>
-              <p style="margin:0 0 8px;font-size:13px;color:#5c6570;"><strong>Your message</strong></p>
-              <p style="margin:0 0 8px;"><strong>Subject:</strong> ${subject}</p>
-              <p style="margin:0 0 24px;padding:12px;background:#f8fafc;border-left:3px solid #1353bd;">${message}</p>
             </td>
           </tr>
         </table>
