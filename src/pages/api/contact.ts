@@ -33,7 +33,7 @@ export default async function handler(
   if (payload.botcheck) {
     return res.status(200).json({
       ok: true,
-      message: "Thanks for your message. I will get back to you soon.",
+      message: "Thanks for your message. I will get back to you soon. Please check your email for a confirmation.",
     });
   }
 
@@ -41,7 +41,7 @@ export default async function handler(
   if (!validated.ok) {
     return res.status(400).json({
       ok: false,
-      message: "Please fix the errors below.",
+      message: "Please fix the errors above.",
       errors: validated.errors,
     });
   }
