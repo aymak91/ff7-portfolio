@@ -1,5 +1,5 @@
 // components/WorkHistoryRow.tsx
-import Image from "next/image";
+import SharpAvatar from "@/components/SharpAvatar";
 
 interface WorkHistoryRowProps {
   company: string;
@@ -19,28 +19,23 @@ export default function WorkHistoryRow({
   return (
     <div className="flex gap-3 p-3 border border-ff7-border bg-gradient-to-b from-ff7-panel to-ff7-blue">
       {/* Logo */}
-      <div className="w-14 h-14 bg-white flex items-center justify-center">
-        <Image
+      <div className="flex h-14 w-14 items-center justify-center bg-white">
+        <SharpAvatar
           src={logo}
           alt={company}
-          width={48}
-          height={48}
-          sizes="120px"
-          quality={90}
+          size={48}
+          fit="contain"
+          bordered={false}
         />
       </div>
 
       {/* Character */}
-      <div className="w-14 h-14 bg-black">
-        <Image
-          src="/cloud.jpg"
-          alt="Character"
-          width={56}
-          height={56}
-          sizes="140px"
-          quality={90}
-        />
-      </div>
+      <SharpAvatar
+        src="/cloud.jpg"
+        alt="Character"
+        size={56}
+        bordered={false}
+      />
 
       {/* Main */}
       <div className="flex-1 text-white text-sm">

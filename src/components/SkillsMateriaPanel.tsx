@@ -1,4 +1,5 @@
 import Image from "next/image";
+import SharpAvatar from "@/components/SharpAvatar";
 import { useState, useMemo, useEffect } from "react";
 import { useHoverSound } from "@/hooks/useHoverSound";
 import FF7Panel from "@/components/FF7Panel";
@@ -214,14 +215,7 @@ export default function SkillsMateriaPanel({ muted }: { muted: boolean }) {
       <FF7Panel className="h-[110px] p-2 flex gap-2">
         {/* Character Panel */}
         <div className="flex gap-2">
-          <Image
-            src={myCharacter.avatar}
-            alt={myCharacter.name}
-            width={80}
-            height={80}
-            quality={75}
-            className="w-20 h-20 border border-ff7-border object-cover"
-          />
+          <SharpAvatar src={myCharacter.avatar} alt={myCharacter.name} />
           <div className="leading-tight space-y-0.5">
             <div className="text-ff7-accent font-bold">{myCharacter.name}</div>
             <div>LV {myCharacter.level}</div>
@@ -304,11 +298,11 @@ export default function SkillsMateriaPanel({ muted }: { muted: boolean }) {
                   )}
 
                   {/* Materia Icon */}
-                  <Image
+                  <SharpAvatar
                     src={materiaIconMap[skill.materia]}
                     alt={`${skill.materia} materia`}
-                    width={14}
-                    height={14}
+                    size={14}
+                    bordered={false}
                   />
 
                   {/* Skill Title */}

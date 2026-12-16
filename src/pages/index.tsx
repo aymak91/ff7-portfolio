@@ -14,6 +14,9 @@ import SlideIn from "@/components/SlideIn";
 import SkillsMateriaPanel from "@/components/SkillsMateriaPanel";
 import WorkHistoryPanel from "@/components/WorkHistoryPanel";
 import ProjectsPanel from "@/components/ProjectsPanel";
+import ContactPanel, {
+  emptyContactFields,
+} from "@/components/ContactPanel";
 import Footer from "@/components/Footer";
 import LoadingScreen from "@/components/LoadingScreen";
 
@@ -33,6 +36,7 @@ export default function Home() {
   const [mode, setMode] = useState<MenuMode>("welcome");
   const [muted, setMuted] = useState(false);
   const [showRotatePrompt, setShowRotatePrompt] = useState(false);
+  const [contactFields, setContactFields] = useState(emptyContactFields);
 
   // Loading Effect
   useEffect(() => {
@@ -46,7 +50,12 @@ export default function Home() {
   useEffect(() => {
     if (!router.isReady) return;
     const q = router.query.mode;
-    if (q === "projects" || q === "experience" || q === "skills") {
+    if (
+      q === "projects" ||
+      q === "experience" ||
+      q === "skills" ||
+      q === "contact"
+    ) {
       setMode(q);
     }
   }, [router.isReady, router.query.mode]);
@@ -297,7 +306,10 @@ export default function Home() {
                 <SlideIn from="right">
                   <div className="absolute left-10 top-10 w-[600px] h-[340px]">
                     <FF7Panel>
-                      <CharacterPanel onOmnislash={triggerOmnislash} />
+                      <CharacterPanel
+                        onOmnislash={triggerOmnislash}
+                        hideAvatars={showOmnislash}
+                      />
                     </FF7Panel>
                   </div>
                 </SlideIn>
@@ -351,6 +363,17 @@ export default function Home() {
               <SlideIn from="bottom">
                 <div className="absolute left-10 top-10 w-[600px] h-[340px]">
                   <ProjectsPanel />
+                </div>
+              </SlideIn>
+            )}
+
+            {mode === "contact" && (
+              <SlideIn from="bottom">
+                <div className="absolute left-10 top-10 w-[600px] h-[340px]">
+                  <ContactPanel
+                    fields={contactFields}
+                    onFieldsChange={setContactFields}
+                  />
                 </div>
               </SlideIn>
             )}

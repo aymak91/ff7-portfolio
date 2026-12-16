@@ -1,5 +1,5 @@
 import { useState } from "react";
-import Image from "next/image";
+import SharpAvatar from "@/components/SharpAvatar";
 import FF7Panel from "./FF7Panel";
 import ProjectsItemRow from "./ProjectsItemRow";
 import { projects } from "@/data/projects";
@@ -23,9 +23,7 @@ function CharacterBlock({
 }) {
   return (
     <div className="flex gap-2 p-1.5 border-b border-ff7-border/60 last:border-b-0">
-      <div className="flex-none w-10 h-10 border border-ff7-border bg-black overflow-hidden">
-        <Image src={portrait} alt={name} width={40} height={40} className="object-cover w-full h-full" />
-      </div>
+      <SharpAvatar src={portrait} alt={name} size={40} />
       <div className="min-w-0 flex-1 text-white text-[10px] leading-tight">
         <p className="font-bold truncate">{name}</p>
         <p>LV {level}</p>

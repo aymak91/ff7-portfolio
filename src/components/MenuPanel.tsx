@@ -9,6 +9,7 @@ export type MenuMode =
   | "skills"
   | "experience"
   | "projects"
+  | "contact"
   | "welcome";
 
 type Props = {
@@ -30,7 +31,7 @@ const menuItems: (
   },
   { title: "LinkedIn", link: "https://www.linkedin.com/in/alexanderyumak/" },
   { title: "GitHub", link: "https://github.com/aymak91" },
-  { title: "Contact", link: "mailto:alexanderyumak@gmail.com" },
+  { title: "Contact", mode: "contact" },
 ];
 
 const ROW_HEIGHT = 20;

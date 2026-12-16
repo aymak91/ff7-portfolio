@@ -1,4 +1,4 @@
-import Image from "next/image";
+import SharpAvatar from "@/components/SharpAvatar";
 
 const characters = [
   {
@@ -57,22 +57,16 @@ function FF7Bar({
 }
 export default function CharacterPanel({
   onOmnislash,
+  hideAvatars = false,
 }: {
   onOmnislash?: () => void;
+  hideAvatars?: boolean;
 }) {
   return (
     <div className="space-y-3 text-sm">
       {characters.map((c) => (
         <div key={c.name} className="flex gap-3">
-          {/* Avatar */}
-          <Image
-            src={c.avatar}
-            alt={c.name}
-            width={80}
-            height={80}
-            quality={75}
-            className="w-20 h-20 border border-ff7-border object-cover"
-          />
+          <SharpAvatar src={c.avatar} alt={c.name} hidden={hideAvatars} />
 
           {/* Info + Bars */}
           <div className="flex gap-3">
