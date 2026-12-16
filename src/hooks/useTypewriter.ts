@@ -2,7 +2,11 @@ import { useEffect, useState } from "react";
 
 export const TYPEWRITER_MS_PER_CHAR = 12;
 
-export function useTypewriter(text: string, enabled: boolean) {
+export function useTypewriter(
+  text: string,
+  enabled: boolean,
+  msPerChar: number = TYPEWRITER_MS_PER_CHAR,
+) {
   const [length, setLength] = useState(0);
   const [done, setDone] = useState(false);
 
@@ -32,10 +36,10 @@ export function useTypewriter(text: string, enabled: boolean) {
         window.clearInterval(timer);
         setDone(true);
       }
-    }, TYPEWRITER_MS_PER_CHAR);
+    }, msPerChar);
 
     return () => window.clearInterval(timer);
-  }, [text, enabled]);
+  }, [text, enabled, msPerChar]);
 
   return {
     displayed: text.slice(0, length),

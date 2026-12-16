@@ -156,6 +156,11 @@
   animation: ff7-moogle-bob 2.5s ease-in-out infinite;
 }
 
+/* Badge is hidden; the contact form shows the required reCAPTCHA notice. */
+.grecaptcha-badge {
+  visibility: hidden;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ff7-rotate-phone-hint,
   .animate-bounce,

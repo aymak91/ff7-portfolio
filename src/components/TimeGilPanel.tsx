@@ -1,31 +1,36 @@
 import { useEffect, useState } from "react";
 
-function formatTime(seconds: number) {
-  const h = Math.floor(seconds / 3600);
-  const m = Math.floor((seconds % 3600) / 60);
-  const s = seconds % 60;
+function formatClock(date: Date) {
+  const h = date.getHours().toString().padStart(2, "0");
+  const m = date.getMinutes().toString().padStart(2, "0");
+  const s = date.getSeconds().toString().padStart(2, "0");
 
-  return `${h.toString().padStart(2, "0")}:${m
-    .toString()
-    .padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
+  return `${h}:${m}:${s}`;
 }
 
 export default function TimeGilPanel() {
-  const [seconds, setSeconds] = useState(9000);
+  const [now, setNow] = useState<Date | null>(null);
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      setSeconds((prev) => prev + 1);
-    }, 1000);
+    let timeoutId = 0;
 
-    return () => clearInterval(interval);
+    const tick = () => {
+      const current = new Date();
+      setNow(current);
+      const msToNextSecond = 1000 - (current.getTime() % 1000);
+      timeoutId = window.setTimeout(tick, msToNextSecond);
+    };
+
+    tick();
+
+    return () => window.clearTimeout(timeoutId);
   }, []);
 
   return (
     <div className="text-xs leading-tight space-y-1">
       <div className="flex justify-between">
         <span>TIME</span>
-        <span className="tabular-nums">{formatTime(seconds)}</span>
+        <span className="tabular-nums">{now ? formatClock(now) : "--:--:--"}</span>
       </div>
 
       <div className="flex justify-between">

@@ -5,6 +5,7 @@ import { useClickSound } from "@/hooks/useClickSound";
 import { useHoverSound } from "@/hooks/useHoverSound";
 import TypewriterText from "@/components/TypewriterText";
 import { useDraggableFixed } from "@/hooks/useDraggableFixed";
+import { useTypewriter } from "@/hooks/useTypewriter";
 
 type Props = {
   muted: boolean;
@@ -18,6 +19,66 @@ const actionButtonClass =
 
 const bubblePanelClass =
   "relative rounded-sm bg-gradient-to-b from-ff7-panel to-ff7-blue text-ff7-text shadow-ff7 shadow-[2px_2px_0_#00000080] border border-ff7-border text-xs";
+
+const MINIMIZED_HINT_MESSAGES = [
+  "Click me to chat, kupo!",
+  "Try dragging me!",
+] as const;
+
+const MINIMIZED_HINT_TYPEWRITER_MS = 24;
+
+const MINIMIZED_HINT_WIDTH_TEXT = MINIMIZED_HINT_MESSAGES.reduce((a, b) =>
+  a.length >= b.length ? a : b,
+);
+
+const minimizedHintTextClass =
+  "leading-relaxed text-left whitespace-nowrap";
+
+function MoogleMinimizedHint() {
+  const [hintIndex, setHintIndex] = useState(0);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setHintIndex((i) => (i + 1) % MINIMIZED_HINT_MESSAGES.length);
+    }, 5000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const hintText = MINIMIZED_HINT_MESSAGES[hintIndex];
+  const { displayed, done } = useTypewriter(
+    hintText,
+    true,
+    MINIMIZED_HINT_TYPEWRITER_MS,
+  );
+
+  return (
+    <div
+      className={`pointer-events-none max-w-[min(200px,calc(100vw-4rem))] px-3 py-2 ${bubblePanelClass}`}
+      aria-hidden
+    >
+      <div className="grid">
+        <p
+          className={`invisible col-start-1 row-start-1 ${minimizedHintTextClass}`}
+          aria-hidden
+        >
+          {MINIMIZED_HINT_WIDTH_TEXT}
+        </p>
+        <p
+          className={`col-start-1 row-start-1 ${minimizedHintTextClass}`}
+          aria-live="polite"
+        >
+          {displayed}
+          {!done && (
+            <span className="flash-cursor" aria-hidden>
+              ▌
+            </span>
+          )}
+        </p>
+      </div>
+      <BubbleTail />
+    </div>
+  );
+}
 
 function BubbleTail() {
   return (
@@ -77,6 +138,7 @@ export default function MoogleAssistant({ muted }: Props) {
   const playHover = useHoverSound("/audio/menu_blip.mp3", { muted });
   const playClick = useClickSound("/audio/heal.mp3", { muted });
   const playAsk = useClickSound("/audio/moogle.mp3", { muted });
+  const playClose = useClickSound("/audio/back.mp3", { muted });
 
   const {
     panelStyle,
@@ -91,12 +153,21 @@ export default function MoogleAssistant({ muted }: Props) {
     : null;
 
   const close = () => {
-    setOpen(false);
+    setOpen((prev) => {
+      if (prev) playClose();
+      return false;
+    });
   };
 
   const toggleOpen = () => {
-    playAsk();
-    setOpen((prev) => !prev);
+    setOpen((prev) => {
+      if (prev) {
+        playClose();
+        return false;
+      }
+      playAsk();
+      return true;
+    });
   };
 
   useEffect(() => {
@@ -138,10 +209,7 @@ export default function MoogleAssistant({ muted }: Props) {
               type="button"
               className={`absolute top-1.5 right-1.5 ${actionButtonClass}`}
               aria-label="Close assistant"
-              onClick={() => {
-                playClick();
-                close();
-              }}
+              onClick={close}
             >
               ×
             </button>
@@ -184,17 +252,7 @@ export default function MoogleAssistant({ muted }: Props) {
             <BubbleTail />
           </div>
 
-          {!open && (
-            <div
-              className={`pointer-events-none max-w-[min(200px,calc(100vw-4rem))] px-3 py-2 ${bubblePanelClass}`}
-              aria-hidden
-            >
-              <p className="leading-relaxed text-right whitespace-nowrap">
-                Click me to chat, kupo!
-              </p>
-              <BubbleTail />
-            </div>
-          )}
+          {!open && <MoogleMinimizedHint />}
         </div>
 
       <button

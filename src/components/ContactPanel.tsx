@@ -1,5 +1,6 @@
 import {
   FormEvent,
+  useEffect,
   useId,
   useState,
   type Dispatch,
@@ -8,6 +9,12 @@ import {
 } from "react";
 
 import FF7Panel from "@/components/FF7Panel";
+import {
+  executeRecaptcha,
+  hasRecaptchaSiteKey,
+  preloadRecaptcha,
+  RecaptchaClientError,
+} from "@/lib/contact/recaptchaClient";
 import {
   FIELD_LIMITS,
   validateContactClient,
@@ -86,8 +93,13 @@ export default function ContactPanel({
   const [fieldErrors, setFieldErrors] = useState<ContactFieldErrors>({});
   const [status, setStatus] = useState<FormStatus>("idle");
   const [statusMessage, setStatusMessage] = useState("");
+  const recaptchaEnabled = hasRecaptchaSiteKey();
 
   const isSubmitting = status === "loading";
+
+  useEffect(() => {
+    preloadRecaptcha();
+  }, []);
 
   const updateField = (key: keyof ContactFormFields, value: string) => {
     onFieldsChange((prev) => ({ ...prev, [key]: value }));
@@ -117,11 +129,24 @@ export default function ContactPanel({
     setStatus("loading");
     setStatusMessage("");
 
+    let recaptchaToken: string;
+    try {
+      recaptchaToken = await executeRecaptcha();
+    } catch (error) {
+      setStatus("error");
+      setStatusMessage(
+        error instanceof RecaptchaClientError
+          ? error.message
+          : "Verification failed. Please refresh and try again.",
+      );
+      return;
+    }
+
     try {
       const response = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(fields),
+        body: JSON.stringify({ ...fields, recaptchaToken }),
       });
 
       const data = (await response.json()) as {
@@ -306,6 +331,30 @@ export default function ContactPanel({
                 <span className="text-red-300">{statusMessage}</span>
               )}
             </div>
+          )}
+
+          {recaptchaEnabled && (
+            <p className="shrink-0 text-[10px] leading-tight text-ff7-text/80">
+              This site is protected by reCAPTCHA and the Google{" "}
+              <a
+                href="https://policies.google.com/privacy"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline text-ff7-accent"
+              >
+                Privacy Policy
+              </a>{" "}
+              and{" "}
+              <a
+                href="https://policies.google.com/terms"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline text-ff7-accent"
+              >
+                Terms of Service
+              </a>{" "}
+              apply.
+            </p>
           )}
 
           <button

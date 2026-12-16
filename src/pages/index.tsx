@@ -177,9 +177,13 @@ export default function Home() {
   // ───── Sounds ─────
   const playClick = useClickSound("/audio/heal.mp3", { muted });
   const playBack = useClickSound("/audio/back.mp3", { muted });
+  // Not tied to the mute flag: welcome starts muted, and this clip has to
+  // outlive the welcome screen or unmount cuts it off immediately.
+  const playMoogle = useClickSound("/audio/moogle.mp3");
 
   // ───── Handlers ─────
   const handleStart = () => {
+    playMoogle();
     setMuted(false);
     setMode("home");
   };

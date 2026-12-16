@@ -2,6 +2,7 @@ import type { NextApiRequest, NextApiResponse } from "next";
 
 import { sendContactEmail } from "@/lib/contact/email";
 import { checkRateLimit, getClientIp } from "@/lib/contact/rateLimit";
+import { readRecaptchaToken, verifyRecaptcha } from "@/lib/contact/recaptcha";
 import {
   sanitizeContactPayload,
   validateContactFields,
@@ -56,6 +57,22 @@ export default async function handler(
     });
   }
 
+  const recaptchaToken = readRecaptchaToken(body);
+  if (!recaptchaToken) {
+    return res.status(400).json({
+      ok: false,
+      message: "Verification failed. Please refresh and try again.",
+    });
+  }
+
+  const recaptcha = await verifyRecaptcha(recaptchaToken, ip);
+  if (!recaptcha.ok) {
+    return res.status(recaptcha.status).json({
+      ok: false,
+      message: recaptcha.message,
+    });
+  }
+
   const sent = await sendContactEmail(validated.data);
   if (!sent.ok) {
     return res.status(500).json({
@@ -73,7 +90,7 @@ export default async function handler(
 export const config = {
   api: {
     bodyParser: {
-      sizeLimit: "16kb",
+      sizeLimit: "24kb",
     },
   },
 };

@@ -78,6 +78,26 @@ function slideTravel(from: SlideFrom, scaleX: number, scaleY: number) {
   }
 }
 
+function applyPlacement(
+  outside: HTMLElement,
+  moving: HTMLElement,
+  image: HTMLElement,
+  placement: Placement
+) {
+  outside.style.top = `${placement.outside.top}px`;
+  outside.style.left = `${placement.outside.left}px`;
+  outside.style.width = `${placement.outside.width}px`;
+  outside.style.height = `${placement.outside.height}px`;
+  moving.style.top = `${placement.moving.top}px`;
+  moving.style.left = `${placement.moving.left}px`;
+  moving.style.width = `${placement.moving.width}px`;
+  moving.style.height = `${placement.moving.height}px`;
+  image.style.top = `${placement.image.top}px`;
+  image.style.left = `${placement.image.left}px`;
+  image.style.width = `${placement.image.width}px`;
+  image.style.height = `${placement.image.height}px`;
+}
+
 function measure(el: HTMLElement): Placement | null {
   const stage = el.closest("[data-ui-stage]") as HTMLElement | null;
   const slide = el.closest("[data-slide-root]") as HTMLElement | null;
@@ -188,6 +208,9 @@ export default function SharpAvatar({
   bordered?: boolean;
 }) {
   const slotRef = useRef<HTMLDivElement>(null);
+  const outsideRef = useRef<HTMLDivElement>(null);
+  const movingRef = useRef<HTMLDivElement>(null);
+  const imageRef = useRef<HTMLDivElement>(null);
   const [placed, setPlaced] = useState<Placement | null>(null);
   const motion = useContext(SlideMotionContext);
   // Next/Image only builds a 1x and 2x file from `width`. Ask for the
@@ -203,6 +226,20 @@ export default function SharpAvatar({
 
     const update = () => {
       const next = measure(el);
+      if (
+        next &&
+        outsideRef.current &&
+        movingRef.current &&
+        imageRef.current
+      ) {
+        // Write before paint so a scroll cannot leave the picture a frame behind.
+        applyPlacement(
+          outsideRef.current,
+          movingRef.current,
+          imageRef.current,
+          next
+        );
+      }
       setPlaced((prev) => {
         if (!next) return null;
         return prev && samePlacement(prev, next) ? prev : next;
@@ -232,6 +269,8 @@ export default function SharpAvatar({
     };
   }, []);
 
+  // Photos are drawn above the scaled stage so they stay sharp, and they use
+  // the same slide as the panel so they move with it.
   const travel =
     motion && !motion.shown
       ? slideTravel(motion.from, placed?.scaleX ?? 1, placed?.scaleY ?? 1)
@@ -247,6 +286,7 @@ export default function SharpAvatar({
       {placed
         ? createPortal(
             <div
+              ref={outsideRef}
               className="pointer-events-none"
               style={{
                 position: "fixed",
@@ -259,6 +299,7 @@ export default function SharpAvatar({
               }}
             >
               <div
+                ref={movingRef}
                 style={{
                   position: "absolute",
                   top: placed.moving.top,
@@ -272,25 +313,34 @@ export default function SharpAvatar({
                   transitionTimingFunction: SLIDE_EASING,
                 }}
               >
-                <Image
-                  src={src}
-                  alt={alt}
-                  width={requestPx}
-                  height={requestPx}
-                  quality={90}
-                  draggable={false}
-                  className={bordered ? "border border-ff7-border" : undefined}
+                <div
+                  ref={imageRef}
                   style={{
                     position: "absolute",
                     top: placed.image.top,
                     left: placed.image.left,
                     width: placed.image.width,
                     height: placed.image.height,
-                    maxWidth: "none",
-                    objectFit: fit,
+                    overflow: "hidden",
                     backgroundColor: fit === "contain" ? "#ffffff" : undefined,
                   }}
-                />
+                >
+                  <Image
+                    src={src}
+                    alt={alt}
+                    width={requestPx}
+                    height={requestPx}
+                    quality={90}
+                    draggable={false}
+                    className={bordered ? "border border-ff7-border" : undefined}
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      maxWidth: "none",
+                      objectFit: fit,
+                    }}
+                  />
+                </div>
               </div>
             </div>,
             document.body

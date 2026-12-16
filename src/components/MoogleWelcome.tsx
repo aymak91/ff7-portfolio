@@ -1,6 +1,5 @@
 import TypewriterText from "@/components/TypewriterText";
 import { useHoverSound } from "@/hooks/useHoverSound";
-import { useClickSound } from "@/hooks/useClickSound";
 
 export const MOOGLE_WELCOME_MESSAGE = `Welcome! Thanks for visiting Alex's page. I'm your moogle assistant!
 
@@ -23,7 +22,6 @@ export default function MoogleWelcome({
   onStartMuted,
 }: Props) {
   const playHover = useHoverSound("/audio/menu_blip.mp3", { muted });
-  const playClick = useClickSound("/audio/heal.mp3", { muted });
 
   return (
     <div
@@ -35,27 +33,20 @@ export default function MoogleWelcome({
         <TypewriterText
           text={MOOGLE_WELCOME_MESSAGE}
           className="whitespace-pre-line leading-relaxed text-left"
-          footer={(done) => (
-            <div
-              className={`flex justify-center gap-2 mt-2 ${!done ? "invisible" : ""}`}
-            >
+          footer={() => (
+            <div className="flex justify-center gap-2 mt-2">
               <button
                 type="button"
                 className={startButtonClass}
-                disabled={!done}
-                onMouseEnter={done ? playHover : undefined}
-                onClick={() => {
-                  playClick();
-                  onStartWithSound();
-                }}
+                onMouseEnter={playHover}
+                onClick={onStartWithSound}
               >
                 START
               </button>
               <button
                 type="button"
                 className={startButtonClass}
-                disabled={!done}
-                onMouseEnter={done ? playHover : undefined}
+                onMouseEnter={playHover}
                 onClick={() => {
                   onStartMuted();
                 }}
