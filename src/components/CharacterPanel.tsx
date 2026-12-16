@@ -39,7 +39,9 @@ function FF7Bar({
       <span className="w-7 text-right">{label}</span>
 
       <div
-        className="w-24 h-2 border-[2px] border-ff7-border bg-black overflow-hidden cursor-pointer"
+        className={`w-24 h-2 border-[2px] border-ff7-border bg-black overflow-hidden${
+          onClick ? " cursor-pointer" : ""
+        }`}
         onClick={onClick}
       >
         <div
@@ -57,16 +59,14 @@ function FF7Bar({
 }
 export default function CharacterPanel({
   onOmnislash,
-  hideAvatars = false,
 }: {
   onOmnislash?: () => void;
-  hideAvatars?: boolean;
 }) {
   return (
     <div className="space-y-3 text-sm">
       {characters.map((c) => (
         <div key={c.name} className="flex gap-3">
-          <SharpAvatar src={c.avatar} alt={c.name} hidden={hideAvatars} />
+          <SharpAvatar src={c.avatar} alt={c.name} />
 
           {/* Info + Bars */}
           <div className="flex gap-3">
@@ -86,7 +86,7 @@ export default function CharacterPanel({
                 value={c.limit}
                 color="#dfb3be"
                 flash={c.limit >= 100}
-                onClick={onOmnislash} // trigger GIF here
+                onClick={c.limit >= 100 ? onOmnislash : undefined}
               />
             </div>
           </div>

@@ -1,5 +1,6 @@
 // pages/index.tsx
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Head from "next/head";
 import { useRouter } from "next/router";
 
@@ -19,8 +20,9 @@ import ContactPanel, {
 } from "@/components/ContactPanel";
 import Footer from "@/components/Footer";
 import LoadingScreen from "@/components/LoadingScreen";
+import MoogleAssistant from "@/components/MoogleAssistant";
+import MoogleWelcome from "@/components/MoogleWelcome";
 
-import { useHoverSound } from "@/hooks/useHoverSound";
 import { useClickSound } from "@/hooks/useClickSound";
 
 import type { MenuMode } from "@/components/MenuPanel";
@@ -28,13 +30,85 @@ import type { MenuMode } from "@/components/MenuPanel";
 const DESIGN_WIDTH = 720;
 const DESIGN_HEIGHT = 420;
 
+function OmnislashOverlay({
+  stageRef,
+  scale,
+  playKey,
+}: {
+  stageRef: { current: HTMLDivElement | null };
+  scale: number;
+  playKey: number;
+}) {
+  const [center, setCenter] = useState<{ top: number; left: number } | null>(
+    null,
+  );
+
+  useLayoutEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+
+    const update = () => {
+      const rect = el.getBoundingClientRect();
+      setCenter({
+        top: rect.top + rect.height / 2,
+        left: rect.left + rect.width / 2,
+      });
+    };
+
+    update();
+    window.addEventListener("resize", update);
+    window.addEventListener("scroll", update, true);
+    return () => {
+      window.removeEventListener("resize", update);
+      window.removeEventListener("scroll", update, true);
+    };
+  }, [stageRef, scale]);
+
+  if (!center) return null;
+
+  // Portraits are drawn on the page above the scaled menu so they stay sharp.
+  // This overlay matches that menu and sits above those portraits, so the
+  // slash covers the screen without unmounting the photos underneath.
+  return createPortal(
+    <div
+      className="pointer-events-none"
+      style={{
+        position: "fixed",
+        top: center.top,
+        left: center.left,
+        width: DESIGN_WIDTH,
+        height: DESIGN_HEIGHT,
+        transform: `translate(-50%, -50%) scale(${scale})`,
+        transformOrigin: "center",
+        zIndex: 30,
+      }}
+    >
+      <div className="absolute top-0 left-0 w-full text-center">
+        <div className="inline-block px-4 py-1 bg-[#91175f] opacity-50 border-2 border-ff7-border text-white font-bold text-lg animate-slide-down rounded w-xl">
+          Omnislash
+        </div>
+      </div>
+      <div className="absolute inset-0">
+        <img
+          key={playKey}
+          src="/cloud_omnislash.gif"
+          alt="Omnislash"
+          className="w-full h-full object-contain"
+        />
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
 export default function Home() {
   const router = useRouter();
+  const stageRef = useRef<HTMLDivElement>(null);
   // ───── State ─────
   const [isLoading, setIsLoading] = useState(true);
   const [scale, setScale] = useState(1);
   const [mode, setMode] = useState<MenuMode>("welcome");
-  const [muted, setMuted] = useState(false);
+  const [muted, setMuted] = useState(true);
   const [showRotatePrompt, setShowRotatePrompt] = useState(false);
   const [contactFields, setContactFields] = useState(emptyContactFields);
 
@@ -101,13 +175,12 @@ export default function Home() {
   }, [showRotatePrompt]);
 
   // ───── Sounds ─────
-  const playHover = useHoverSound("/audio/menu_blip.mp3", { muted });
   const playClick = useClickSound("/audio/heal.mp3", { muted });
   const playBack = useClickSound("/audio/back.mp3", { muted });
 
   // ───── Handlers ─────
   const handleStart = () => {
-    playClick();
+    setMuted(false);
     setMode("home");
   };
   const handleStartMuted = () => {
@@ -207,6 +280,8 @@ export default function Home() {
           <LifestreamBackground paused={showOmnislash} />
 
           <div
+            ref={stageRef}
+            data-ui-stage=""
             className="relative"
             style={{
               width: DESIGN_WIDTH,
@@ -245,58 +320,22 @@ export default function Home() {
             {/* ───── Welcome ───── */}
             {mode === "welcome" && (
               <SlideIn from="bottom">
-                <div className="absolute left-10 top-10 w-[600px] h-[340px]">
-                  <FF7Panel className="flex flex-col items-center justify-center gap-4 p-6 text-center">
-                    <p className="text-lg font-bold">Welcome!</p>
-                    <p>Thanks for visiting my page!</p>
-                    <p>
-                      I built this site with a layout inspired by the menus from
-                      the classic game Final Fantasy VII so that you can get to
-                      know me in a more interactive and fun way. There are a few
-                      easter eggs, so I encourage you poke around. I hope you
-                      enjoy it!
-                    </p>
-                    <p>- Alex</p>
-
-                    <div className="flex justify-center gap-2">
-                      <button
-                        className="flex-1 cursor-pointer py-2 text-sm font-bold bg-gradient-to-b from-ff7-panel to-ff7-blue border border-ff7-border rounded-lg shadow-md hover:from-ff7-blue hover:to-ff7-panel transition-[color,background] duration-200"
-                        onClick={handleStart}
-                      >
-                        START
-                      </button>
-                      <button
-                        className="flex-1 cursor-pointer py-2 text-sm font-bold bg-gradient-to-b from-ff7-panel to-ff7-blue border border-ff7-border rounded-lg shadow-md hover:from-ff7-blue hover:to-ff7-panel transition-[color,background] duration-200"
-                        onClick={handleStartMuted}
-                      >
-                        START w/o SFX
-                      </button>
-                    </div>
-                  </FF7Panel>
+                <div className="absolute left-0 right-0 top-28 flex justify-center px-4">
+                  <MoogleWelcome
+                    muted={muted}
+                    onStartWithSound={handleStart}
+                    onStartMuted={handleStartMuted}
+                  />
                 </div>
               </SlideIn>
             )}
 
-            {/* Omnislash GIF overlay */}
             {showOmnislash && (
-              <>
-                {/* Pink FF7-style top panel */}
-                <div className="absolute top-0 left-0 w-full text-center z-60 pointer-events-none">
-                  <div className="inline-block px-4 py-1 bg-[#91175f] opacity-50 border-2 border-ff7-border text-white font-bold text-lg animate-slide-down rounded w-xl">
-                    Omnislash
-                  </div>
-                </div>
-
-                {/* GIF */}
-                <div className="absolute inset-0 z-50 pointer-events-none">
-                  <img
-                    key={omnislashPlayKey}
-                    src="/cloud_omnislash.gif"
-                    alt="Omnislash"
-                    className="w-full h-full object-contain"
-                  />
-                </div>
-              </>
+              <OmnislashOverlay
+                stageRef={stageRef}
+                scale={scale}
+                playKey={omnislashPlayKey}
+              />
             )}
 
             {/* ───── Home ───── */}
@@ -306,10 +345,7 @@ export default function Home() {
                 <SlideIn from="right">
                   <div className="absolute left-10 top-10 w-[600px] h-[340px]">
                     <FF7Panel>
-                      <CharacterPanel
-                        onOmnislash={triggerOmnislash}
-                        hideAvatars={showOmnislash}
-                      />
+                      <CharacterPanel onOmnislash={triggerOmnislash} />
                     </FF7Panel>
                   </div>
                 </SlideIn>
@@ -379,20 +415,23 @@ export default function Home() {
             )}
 
             {/* ───── Menu ───── */}
-            <SlideIn from="bottom">
-              <div className="absolute left-137 top-5 w-[150px]">
-                <FF7Panel>
-                  <MenuPanel
-                    onSelect={setMode}
-                    activeMode={mode}
-                    muted={muted}
-                  />
-                </FF7Panel>
-              </div>
-            </SlideIn>
+            {mode !== "welcome" && (
+              <SlideIn from="bottom">
+                <div className="absolute left-137 top-5 w-[150px]">
+                  <FF7Panel>
+                    <MenuPanel
+                      onSelect={setMode}
+                      activeMode={mode}
+                      muted={muted}
+                    />
+                  </FF7Panel>
+                </div>
+              </SlideIn>
+            )}
           </div>
         </div>
 
+        {mode !== "welcome" && <MoogleAssistant muted={muted} />}
         <Footer />
       </main>
     </>

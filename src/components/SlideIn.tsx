@@ -1,4 +1,14 @@
-import { ReactNode, useEffect, useState } from "react";
+import { createContext, ReactNode, useEffect, useMemo, useState } from "react";
+
+export const SLIDE_DURATION = "1500ms";
+export const SLIDE_EASING = "cubic-bezier(0.22,1,0.36,1)";
+
+export type SlideFrom = "left" | "right" | "top" | "bottom";
+
+export const SlideMotionContext = createContext<{
+  from: SlideFrom;
+  shown: boolean;
+} | null>(null);
 
 export default function SlideIn({
   children,
@@ -6,13 +16,13 @@ export default function SlideIn({
   delay = 0,
 }: {
   children: ReactNode;
-  from?: "left" | "right" | "top" | "bottom";
+  from?: SlideFrom;
   delay?: number;
 }) {
-  const [show, setShow] = useState(false);
+  const [shown, setShown] = useState(false);
 
   useEffect(() => {
-    const t = setTimeout(() => setShow(true), delay);
+    const t = setTimeout(() => setShown(true), delay);
     return () => clearTimeout(t);
   }, [delay]);
 
@@ -23,15 +33,21 @@ export default function SlideIn({
     bottom: "translate-y-[120vh]",
   };
 
+  const motion = useMemo(() => ({ from, shown }), [from, shown]);
+
   return (
-    <div
-      className={`
-        duration-1500
-        ease-[cubic-bezier(0.22,1,0.36,1)]
-        ${show ? "translate-x-0 translate-y-0" : `${directionMap[from]}`}
-      `}
-    >
-      {children}
-    </div>
+    <SlideMotionContext.Provider value={motion}>
+      <div
+        data-slide-root=""
+        className={shown ? "translate-x-0 translate-y-0" : directionMap[from]}
+        style={{
+          transitionProperty: "translate",
+          transitionDuration: SLIDE_DURATION,
+          transitionTimingFunction: SLIDE_EASING,
+        }}
+      >
+        {children}
+      </div>
+    </SlideMotionContext.Provider>
   );
 }

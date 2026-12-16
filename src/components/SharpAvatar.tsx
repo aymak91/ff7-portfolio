@@ -1,28 +1,46 @@
-import { useEffect, useRef, useState } from "react";
+import { useContext, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
+import {
+  SLIDE_DURATION,
+  SLIDE_EASING,
+  SlideFrom,
+  SlideMotionContext,
+} from "@/components/SlideIn";
 
 const MAX_UI_SCALE = 2.5;
 
-type ScreenBox = {
+type Box = {
   top: number;
   left: number;
   width: number;
   height: number;
-  slotWidth: number;
-  slotHeight: number;
-  offsetTop: number;
-  offsetLeft: number;
 };
 
-function sameBox(a: ScreenBox, b: ScreenBox) {
+type Placement = {
+  outside: Box;
+  moving: Box;
+  image: Box;
+  scaleX: number;
+  scaleY: number;
+};
+
+function sameBox(a: Box, b: Box) {
   return (
     Math.abs(a.top - b.top) < 0.5 &&
     Math.abs(a.left - b.left) < 0.5 &&
     Math.abs(a.width - b.width) < 0.5 &&
-    Math.abs(a.height - b.height) < 0.5 &&
-    Math.abs(a.offsetTop - b.offsetTop) < 0.5 &&
-    Math.abs(a.offsetLeft - b.offsetLeft) < 0.5
+    Math.abs(a.height - b.height) < 0.5
+  );
+}
+
+function samePlacement(a: Placement, b: Placement) {
+  return (
+    sameBox(a.outside, b.outside) &&
+    sameBox(a.moving, b.moving) &&
+    sameBox(a.image, b.image) &&
+    Math.abs(a.scaleX - b.scaleX) < 0.001 &&
+    Math.abs(a.scaleY - b.scaleY) < 0.001
   );
 }
 
@@ -32,38 +50,127 @@ function clips(style: CSSStyleDeclaration) {
   );
 }
 
-function measure(el: HTMLElement): ScreenBox | null {
-  const slot = el.getBoundingClientRect();
+function parseTranslate(value: string) {
+  if (!value || value === "none") return { x: 0, y: 0 };
+  const parts = value.trim().split(/\s+/);
+  const px = (part: string | undefined) => {
+    if (!part) return 0;
+    if (part !== "0" && !part.endsWith("px")) return null;
+    const n = Number.parseFloat(part);
+    return Number.isFinite(n) ? n : null;
+  };
+  const x = px(parts[0]);
+  const y = px(parts[1]);
+  if (x === null || y === null) return null;
+  return { x, y };
+}
+
+function slideTravel(from: SlideFrom, scaleX: number, scaleY: number) {
+  switch (from) {
+    case "left":
+      return `calc(120vw * ${-scaleX}) 0px`;
+    case "right":
+      return `calc(120vw * ${scaleX}) 0px`;
+    case "top":
+      return `0px calc(120vh * ${-scaleY})`;
+    case "bottom":
+      return `0px calc(120vh * ${scaleY})`;
+  }
+}
+
+function measure(el: HTMLElement): Placement | null {
+  const stage = el.closest("[data-ui-stage]") as HTMLElement | null;
+  const slide = el.closest("[data-slide-root]") as HTMLElement | null;
+  const stageRect = stage?.getBoundingClientRect();
+  const scaleX =
+    stage && stageRect && stage.offsetWidth
+      ? stageRect.width / stage.offsetWidth
+      : 1;
+  const scaleY =
+    stage && stageRect && stage.offsetHeight
+      ? stageRect.height / stage.offsetHeight
+      : 1;
+
+  const local = slide ? parseTranslate(getComputedStyle(slide).translate) : null;
+  const delta =
+    stage && slide && local
+      ? { x: local.x * scaleX, y: local.y * scaleY }
+      : { x: 0, y: 0 };
+
+  const restOf = (node: HTMLElement) => {
+    const rect = node.getBoundingClientRect();
+    const moved = Boolean(slide && slide.contains(node));
+    const dx = moved ? delta.x : 0;
+    const dy = moved ? delta.y : 0;
+    return {
+      top: rect.top - dy,
+      left: rect.left - dx,
+      width: rect.width,
+      height: rect.height,
+      right: rect.right - dx,
+      bottom: rect.bottom - dy,
+    };
+  };
+
+  const slot = restOf(el);
   if (slot.width < 1 || slot.height < 1) return null;
 
   let top = slot.top;
   let left = slot.left;
-  let bottom = slot.bottom;
   let right = slot.right;
+  let bottom = slot.bottom;
+
+  let outside: Box = {
+    top: 0,
+    left: 0,
+    width: window.innerWidth,
+    height: window.innerHeight,
+  };
 
   let node = el.parentElement;
   while (node && node !== document.body) {
     if (clips(getComputedStyle(node))) {
-      const bounds = node.getBoundingClientRect();
-      top = Math.max(top, bounds.top);
-      left = Math.max(left, bounds.left);
-      bottom = Math.min(bottom, bounds.bottom);
-      right = Math.min(right, bounds.right);
+      const bounds = restOf(node);
+      if (slide && slide.contains(node)) {
+        top = Math.max(top, bounds.top);
+        left = Math.max(left, bounds.left);
+        right = Math.min(right, bounds.right);
+        bottom = Math.min(bottom, bounds.bottom);
+      } else {
+        const nextTop = Math.max(outside.top, bounds.top);
+        const nextLeft = Math.max(outside.left, bounds.left);
+        const nextRight = Math.min(outside.left + outside.width, bounds.right);
+        const nextBottom = Math.min(outside.top + outside.height, bounds.bottom);
+        outside = {
+          top: nextTop,
+          left: nextLeft,
+          width: nextRight - nextLeft,
+          height: nextBottom - nextTop,
+        };
+      }
     }
     node = node.parentElement;
   }
 
   if (right - left < 1 || bottom - top < 1) return null;
+  if (outside.width < 1 || outside.height < 1) return null;
 
   return {
-    top,
-    left,
-    width: right - left,
-    height: bottom - top,
-    slotWidth: slot.width,
-    slotHeight: slot.height,
-    offsetTop: slot.top - top,
-    offsetLeft: slot.left - left,
+    outside,
+    moving: {
+      top: top - outside.top,
+      left: left - outside.left,
+      width: right - left,
+      height: bottom - top,
+    },
+    image: {
+      top: slot.top - top,
+      left: slot.left - left,
+      width: slot.width,
+      height: slot.height,
+    },
+    scaleX,
+    scaleY,
   };
 }
 
@@ -71,24 +178,23 @@ export default function SharpAvatar({
   src,
   alt,
   size = 80,
-  hidden = false,
   fit = "cover",
   bordered = true,
 }: {
   src: string;
   alt: string;
   size?: number;
-  hidden?: boolean;
   fit?: "cover" | "contain";
   bordered?: boolean;
 }) {
   const slotRef = useRef<HTMLDivElement>(null);
-  const [box, setBox] = useState<ScreenBox | null>(null);
+  const [placed, setPlaced] = useState<Placement | null>(null);
+  const motion = useContext(SlideMotionContext);
   // Next/Image only builds a 1x and 2x file from `width`. Ask for the
   // largest on-screen size so the 2x file still covers a retina display.
   const requestPx = size * MAX_UI_SCALE;
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = slotRef.current;
     if (!el) return;
 
@@ -97,9 +203,9 @@ export default function SharpAvatar({
 
     const update = () => {
       const next = measure(el);
-      setBox((prev) => {
+      setPlaced((prev) => {
         if (!next) return null;
-        return prev && sameBox(prev, next) ? prev : next;
+        return prev && samePlacement(prev, next) ? prev : next;
       });
     };
 
@@ -114,9 +220,7 @@ export default function SharpAvatar({
       raf = requestAnimationFrame(loop);
     };
 
-    // The slot slides in for 1.5s, and a resize updates the parent scale a
-    // frame later. Follow long enough to land on the final rect.
-    followFor(1700);
+    update();
     const onResize = () => followFor(400);
     const onScroll = () => update();
     window.addEventListener("resize", onResize);
@@ -128,6 +232,11 @@ export default function SharpAvatar({
     };
   }, []);
 
+  const travel =
+    motion && !motion.shown
+      ? slideTravel(motion.from, placed?.scaleX ?? 1, placed?.scaleY ?? 1)
+      : "0px 0px";
+
   return (
     <>
       <div
@@ -135,43 +244,54 @@ export default function SharpAvatar({
         className="shrink-0"
         style={{ width: size, height: size }}
       />
-      {!hidden && box
+      {placed
         ? createPortal(
             <div
               className="pointer-events-none"
               style={{
                 position: "fixed",
-                top: box.top,
-                left: box.left,
-                width: box.width,
-                height: box.height,
+                top: placed.outside.top,
+                left: placed.outside.left,
+                width: placed.outside.width,
+                height: placed.outside.height,
                 overflow: "hidden",
                 zIndex: 20,
               }}
             >
-              <Image
-                src={src}
-                alt={alt}
-                width={requestPx}
-                height={requestPx}
-                quality={90}
-                draggable={false}
-                className={
-                  bordered
-                    ? "border border-ff7-border"
-                    : undefined
-                }
+              <div
                 style={{
                   position: "absolute",
-                  top: box.offsetTop,
-                  left: box.offsetLeft,
-                  width: box.slotWidth,
-                  height: box.slotHeight,
-                  maxWidth: "none",
-                  objectFit: fit,
-                  backgroundColor: fit === "contain" ? "#ffffff" : undefined,
+                  top: placed.moving.top,
+                  left: placed.moving.left,
+                  width: placed.moving.width,
+                  height: placed.moving.height,
+                  overflow: "hidden",
+                  translate: travel,
+                  transitionProperty: "translate",
+                  transitionDuration: SLIDE_DURATION,
+                  transitionTimingFunction: SLIDE_EASING,
                 }}
-              />
+              >
+                <Image
+                  src={src}
+                  alt={alt}
+                  width={requestPx}
+                  height={requestPx}
+                  quality={90}
+                  draggable={false}
+                  className={bordered ? "border border-ff7-border" : undefined}
+                  style={{
+                    position: "absolute",
+                    top: placed.image.top,
+                    left: placed.image.left,
+                    width: placed.image.width,
+                    height: placed.image.height,
+                    maxWidth: "none",
+                    objectFit: fit,
+                    backgroundColor: fit === "contain" ? "#ffffff" : undefined,
+                  }}
+                />
+              </div>
             </div>,
             document.body
           )

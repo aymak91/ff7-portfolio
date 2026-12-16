@@ -141,10 +141,26 @@
   animation: ff7-limit-flash 1s steps(2) infinite;
 }
 
+@keyframes ff7-moogle-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+.ff7-moogle-bob {
+  animation: ff7-moogle-bob 2.5s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ff7-rotate-phone-hint,
   .animate-bounce,
-  .ff7-limit-flash-bar {
+  .ff7-limit-flash-bar,
+  .ff7-moogle-bob {
     animation: none !important;
   }
 
