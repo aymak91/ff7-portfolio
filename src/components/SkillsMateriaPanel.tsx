@@ -46,7 +46,7 @@ const materiaIconMap: Record<string, string> = {
 const initialEquipment: { weapon: MateriaSlot[]; armor: MateriaSlot[] } = {
   weapon: [
     { skill: skillList.find((s) => s.title === "Firebase"), linked: true },
-    { skill: skillList.find((s) => s.title === "Javascript") },
+    { skill: skillList.find((s) => s.title === "JavaScript") },
     { linked: true },
     { skill: skillList.find((s) => s.title === "React") },
     { linked: true },

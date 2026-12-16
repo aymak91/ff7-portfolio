@@ -17,7 +17,7 @@ export const projects: Project[] = [
   {
     id: "2",
     title: "1337Code",
-    description: "Leetcode clone built with Next.js and Tailwind. Features a question bank and progress tracking.",
+    description: "LeetCode clone built with Next.js and Tailwind. Features a question bank and progress tracking.",
     liveUrl: "https://1337-code.vercel.app",
     githubUrl: "https://github.com/aymak91/1337code",
   },
@@ -36,7 +36,7 @@ export const projects: Project[] = [
   },
   {
     id: "5",
-    title: "BoneMeetsKibble",
+    title: "BoneMeatsKibble",
     description: "Dog-matching app built with React, Node.js, and MongoDB. Features a chat interface.",
     githubUrl: "https://github.com/aymak91/bone-meats-kibble",
   },
@@ -50,7 +50,7 @@ export const projects: Project[] = [
   {
     id: "7",
     title: "Hungry Wolf",
-    description: "Tile based game built with vanilla JavaScript.",
+    description: "Tile-based game built with vanilla JavaScript.",
     liveUrl: "https://aymak91.github.io/hungry-wolf/",
     githubUrl: "https://github.com/aymak91/hungry-wolf",
   },

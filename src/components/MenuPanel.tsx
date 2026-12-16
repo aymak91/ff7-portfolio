@@ -30,6 +30,7 @@ const menuItems: (
   },
   { title: "LinkedIn", link: "https://www.linkedin.com/in/alexanderyumak/" },
   { title: "GitHub", link: "https://github.com/aymak91" },
+  { title: "Tip me", link: "https://ko-fi.com/alexandermak" },
   { title: "Contact", mode: "contact" },
 ];
 

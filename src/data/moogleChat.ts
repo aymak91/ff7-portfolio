@@ -14,7 +14,7 @@ export const moogleChatEntries: MoogleChatEntry[] = [
   {
     id: "lotus",
     prompt: "Tell me about Lotus.",
-    answer: "Lotus is a 7-year-old Alaskan Malamute who understands that she is cute enough that most people will give her what she wants, but she is also smart enough to get what she wants anyways. She has learned how to open the pantry door and started hiding treats around the house. She also has an adventurous side and has been found in odd places such as under the bed or on the roof of the house.",
+    answer: "Lotus is a 7-year-old Alaskan Malamute who understands that she is cute enough that most people will give her what she wants, but she is also smart enough to get what she wants anyway. She has learned how to open the pantry door and started hiding treats around the house. She also has an adventurous side and has been found in odd places such as under the bed or on the roof of the house.",
   },
   {
     id: "dijkstra",
@@ -23,13 +23,13 @@ export const moogleChatEntries: MoogleChatEntry[] = [
   },
   {
     id: "ai",
-    prompt: "What's Alex's thoughts on AI?",
+    prompt: "What are Alex's thoughts on AI?",
     answer: "Alex believes that AI is a powerful tool that can be used to help people learn and grow. He is excited to see how AI can be used to help people learn new skills, improve their productivity, and even to help them with their jobs. However, he also believes in the importance of ethical use of AI, including protecting artists' rights and ensuring that AI is used in a way that is fair and transparent.",
   },
   {
     id: "portfolio",
     prompt: "How can I get a website like this one?",
-    answer: "Alex is built this website using Next.js, Tailwind CSS, and TypeScript. If you are interested in getting a website like this, you should reach out to him and book a call on the Contact page! He has already helped numerous people build their websites for both personal and business purposes!",
+    answer: "Alex built this website using Next.js, Tailwind CSS, and TypeScript. If you are interested in getting a website like this, you should reach out to him and book a call on the Contact page! He has already helped numerous people build their websites for both personal and business purposes!",
   },
   
 ];

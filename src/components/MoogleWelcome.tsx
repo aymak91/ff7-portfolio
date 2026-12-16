@@ -3,7 +3,7 @@ import { useHoverSound } from "@/hooks/useHoverSound";
 
 export const MOOGLE_WELCOME_MESSAGE = `Welcome! Thanks for visiting Alex's page. I'm your moogle assistant!
 
-Alex built this site with a layout inspired by the menus from the classic game Final Fantasy VII so that you can get to know him in a more interactive and fun way. There are a few easter eggs, so I encourage you poke around. I hope you enjoy it!
+Alex built this site with a layout inspired by the menus from the classic game Final Fantasy VII so that you can get to know him in a more interactive and fun way. There are a few easter eggs, so I encourage you to poke around. I hope you enjoy it!
 
 First, would you like to experience this with or without sound effects?`;
 

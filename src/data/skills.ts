@@ -8,21 +8,21 @@ export type Skill = {
 export const goodPairs: [string, string][] = [
   ["Ruby", "Rails"],
   ["React", "Redux"],
-  ["Node.js", "Javascript"],
-  ["Node.js", "Typescript"],
+  ["Node.js", "JavaScript"],
+  ["Node.js", "TypeScript"],
   ["Next.js", "React"],
   ["CSS", "Tailwind CSS"],
 ];
 
 const skillList: Skill[] = [
   {
-    title: "Javascript",
+    title: "JavaScript",
     materia: "green",
     stars: 5,
     description: "Popular language for web development.",
   },
   {
-    title: "Typescript",
+    title: "TypeScript",
     materia: "green",
     stars: 4,
     description: "Typed superset of JavaScript.",
